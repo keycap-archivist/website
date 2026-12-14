@@ -27,3 +27,15 @@ exports.onRenderBody = ({ setHeadComponents }) => {
     />,
   ]);
 };
+
+// Gatsby inlines the global CSS into every page head. A link serves it one time.
+exports.onPreRenderHTML = ({ getHeadComponents, replaceHeadComponents }) => {
+  replaceHeadComponents(
+    getHeadComponents().map((el) => {
+      if (el.type === 'style' && el.props['data-href']) {
+        return <link key={el.props['data-href']} rel="stylesheet" href={el.props['data-href']} />;
+      }
+      return el;
+    }),
+  );
+};
